@@ -1,0 +1,1294 @@
+{% extends "../base.html" %}
+
+{% block title %}{% if edit_mode %}Редактирование профиля{% else %}Профиль {{ user.username }}{% endif %} | SSH{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    {% if edit_mode %}
+        <!-- РЕЖИМ РЕДАКТИРОВАНИЯ -->
+        <div class="page-header">
+            <h1 class="main-title">Редактирование профиля</h1>
+            <p class="main-subtitle">Обновите ваши данные</p>
+        </div>
+
+        <div class="content-section">
+            <div class="profile-card">
+                <form method="post" enctype="multipart/form-data" class="edit-profile-form">
+                    {% csrf_token %}
+                    
+                    <!-- Аватар -->
+                    <div class="profile-header">
+                        <div class="avatar-section">
+                            {% if user.avatar %}
+                                <img src="{{ user.avatar.url }}" alt="Аватар" class="avatar-img" id="avatar-preview">
+                            {% else %}
+                                <div class="default-avatar" id="avatar-preview">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            {% endif %}
+                            <div class="avatar-actions">
+                                <label for="id_avatar" class="btn btn-sm">
+                                    <i class="fas fa-camera"></i> Сменить
+                                </label>
+                                {{ form.avatar }}
+                                {% if user.avatar %}
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="avatar-clear" id="avatar-clear_id">
+                                    Удалить
+                                </label>
+                                {% endif %}
+                            </div>
+                            {% if form.avatar.errors %}
+                                <div class="error-message">{{ form.avatar.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="profile-info">
+                            <div class="form-group">
+                                <label for="id_first_name">Имя:</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                    <div class="error-message">{{ form.first_name.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_last_name">Фамилия:</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                    <div class="error-message">{{ form.last_name.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="profile-username">@{{ user.username }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Контактная информация -->
+                    <div class="profile-details">
+                        <h3 class="details-title">Контактная информация</h3>
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <i class="fas fa-envelope"></i>
+                                <div class="detail-content">
+                                    <span class="detail-label">Email</span>
+                                    <div class="form-group">
+                                        {{ form.email }}
+                                        {% if form.email.errors %}
+                                            <div class="error-message">{{ form.email.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <i class="fas fa-phone"></i>
+                                <div class="detail-content">
+                                    <span class="detail-label">Телефон</span>
+                                    <span class="detail-value">{{ user.phone }}</span>
+                                    {% if user.is_phone_verified %}
+                                        <span class="verified-badge">✓ подтвержден</span>
+                                    {% else %}
+                                        <span class="not-verified-badge">не подтвержден</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <div class="detail-content">
+                                    <span class="detail-label">Часовой пояс</span>
+                                    <label for="timezone"></label><select name="timezone" id="timezone" class="timezone-select">
+                                        {% for tz in timezones %}
+                                            <option value="{{ tz }}" {% if user.timezone == tz %}selected{% endif %}>{{ tz }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <i class="fas fa-calendar"></i>
+                                <div class="detail-content">
+                                    <span class="detail-label">На платформе с</span>
+                                    <span class="detail-value">{{ user.date_joined|date:"d.m.Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Кнопки действий -->
+                    <div class="profile-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Сохранить изменения
+                        </button>
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- РЕЖИМ ПРОСМОТРА -->
+        <div class="page-header">
+            <h1 class="main-title">Профиль пользователя</h1>
+            <p class="main-subtitle">@{{ user.username }}</p>
+        </div>
+
+        <div class="content-section">
+            <!-- Основная информация профиля -->
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="avatar-section">
+                        {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" alt="Аватар" class="avatar-img">
+                        {% else %}
+                            <div class="default-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        {% endif %}
+                        <div class="avatar-actions">
+                            {% if request.user == user %}
+                                <a href="{% url 'accounts:edit_profile' %}" class="btn btn-sm">
+                                    <i class="fas fa-edit"></i> Изменить
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="profile-info">
+                        <h1 class="profile-name">{{ user.first_name|default:user.username }} {{ user.last_name|default:"" }}</h1>
+                        <p class="profile-username">@{{ user.username }}</p>
+                        
+                        {% if user.bio %}
+                        <div class="profile-bio">
+                            <p>{{ user.bio }}</p>
+                        </div>
+                        {% endif %}
+
+                        <div class="profile-stats">
+                            <div class="stat-card">
+                                <div class="stat-number">{{ user.reviews_received.count }}</div>
+                                <div class="stat-label">Отзывов</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">{{ completed_tasks_count }}</div>
+                                <div class="stat-label">Заданий выполнено</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">
+                                    {% if user.rating %}{{ user.rating|floatformat:1 }}{% else %}0.0{% endif %}
+                                </div>
+                                <div class="stat-label">Рейтинг</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-details">
+                    <h3 class="details-title">Контактная информация</h3>
+                    <div class="details-grid">
+                        {% if user.email %}
+                        <div class="detail-item">
+                            <i class="fas fa-envelope"></i>
+                            <div class="detail-content">
+                                <span class="detail-label">Email</span>
+                                <span class="detail-value">{{ user.email }}</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="detail-item">
+                            <i class="fas fa-phone"></i>
+                            <div class="detail-content">
+                                <span class="detail-label">Телефон</span>
+                                <span class="detail-value">{{ user.phone }}</span>
+                                {% if user.is_phone_verified %}
+                                    <span class="verified-badge">✓ подтвержден</span>
+                                {% else %}
+                                    <span class="not-verified-badge">не подтвержден</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <div class="detail-content">
+                                <span class="detail-label">Часовой пояс</span>
+                                <span class="detail-value">{{ user.timezone }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <div class="detail-content">
+                                <span class="detail-label">На платформе с</span>
+                                <span class="detail-value">{{ user.date_joined|date:"d.m.Y" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if request.user == user %}
+                <div class="profile-actions">
+                    <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Редактировать профиль
+                    </a>
+                    {% if not user.is_phone_verified %}
+                        <a href="#" class="btn btn-secondary">
+                            <i class="fas fa-check-circle"></i> Подтвердить телефон
+                        </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Рейтинг и отзывы -->
+            {% if user.rating %}
+            <div class="rating-section">
+                <h2 class="section-title">Рейтинг и отзывы</h2>
+                <div class="rating-content">
+                    <div class="rating-display">
+                        <div class="rating-score">
+                            <span class="score">{{ user.rating|floatformat:1 }}</span>
+                            <span class="out-of">/ 5.0</span>
+                        </div>
+                        <div class="stars">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= user.rating %}
+                                    ★
+                                {% else %}
+                                    ☆
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% if user.reviews_received.all %}
+                    <div class="reviews-preview">
+                        <h3>Последние отзывы</h3>
+                        <div class="reviews-list">
+                            {% for review in user.reviews_received.all|slice:":3" %}
+                                <div class="review-card">
+                                    <div class="review-header">
+                                        <a href="{% url 'accounts:profile' review.reviewer.id %}" class="reviewer">
+                                            {{ review.reviewer.username }}
+                                        </a>
+                                        <span class="review-rating">{{ review.rating }}/5</span>
+                                        <span class="review-date">{{ review.updated_at|date:"d.m.Y" }}</span>
+                                    </div>
+                                    <p class="review-comment">{{ review.comment|truncatechars:150 }}</p>
+                                    <div class="review-task">
+                                        По заданию: <a href="{% url 'orders:task_detail' review.task.id %}">{{ review.task.title }}</a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if user.reviews_received.count > 3 %}
+                        <div class="reviews-more">
+                            <a href="#all-reviews" class="btn btn-outline">
+                                Показать все отзывы ({{ user.reviews_received.count }})
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Задания пользователя -->
+            <div class="tasks-section">
+                <div class="tasks-filters">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">
+                            Все задания
+                        </button>
+                        <button class="filter-tab" data-filter="active">
+                            Активные
+                        </button>
+                        <button class="filter-tab" data-filter="completed">
+                            Завершенные
+                        </button>
+                        {% if request.user == user %}
+                        <button class="filter-tab" data-filter="customer">
+                            Мои заказы
+                        </button>
+                        <button class="filter-tab" data-filter="executor">
+                            Мои выполнения
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="tasks-list">
+                    {% if user_tasks %}
+                        {% for task in user_tasks %}
+                        <div class="task-item" data-status="{{ task.status }}">
+                            <div class="task-main">
+                                <h4 class="task-title">
+                                    <a href="{% url 'orders:task_detail' task.pk %}">{{ task.title }}</a>
+                                </h4>
+                                <p class="task-description">{{ task.description|truncatechars:200 }}</p>
+                                
+                                <div class="task-meta">
+                                    <span class="task-price">{{ task.price }} ₽</span>
+                                    <span class="task-status status-{{ task.status }}">{{ task.get_status_display }}</span>
+                                    <span class="task-date">{{ task.created_at|date:"d.m.Y" }}</span>
+                                </div>
+
+                                {% if task.task_tags.all %}
+                                <div class="task-tags">
+                                    {% for task_tag in task.task_tags.all %}
+                                        <span class="tag">{{ task_tag.tag.name }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="task-side">
+                                {% if task.executor %}
+                                <div class="task-executor">
+                                    <span>Исполнитель:</span>
+                                    <a href="{% url 'accounts:profile' task.executor.id %}">{{ task.executor.username }}</a>
+                                </div>
+                                {% endif %}
+                                
+                                {% if task.customer == user %}
+                                <div class="task-role customer">👑 Заказчик</div>
+                                {% elif task.executor == user %}
+                                <div class="task-role executor">⚡ Исполнитель</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-tasks">
+                            <div class="empty-icon">📋</div>
+                            <h3>Пока нет заданий</h3>
+                            <p>
+                                {% if request.user == user %}
+                                    Создайте первое задание или найдите подходящее в общем списке
+                                {% else %}
+                                    Пользователь пока не участвовал в заданиях
+                                {% endif %}
+                            </p>
+                            
+                            {% if request.user == user %}
+                            <div class="empty-actions">
+                                <a href="{% url 'orders:create_task' %}" class="btn btn-success">Создать задание</a>
+                                <a href="{% url 'orders:task_list' %}" class="btn btn-secondary">Найти задания</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Все отзывы -->
+            {% if user.reviews_received.all and user.reviews_received.count > 3 %}
+            <div class="all-reviews-section" id="all-reviews">
+                <h2 class="section-title">Все отзывы</h2>
+                <div class="all-reviews">
+                    {% for review in user.reviews_received.all %}
+                        <div class="review-card-large">
+                            <div class="review-header">
+                                <div class="reviewer-info">
+                                    <a href="{% url 'accounts:profile' review.reviewer.id %}" class="reviewer-name">
+                                        {{ review.reviewer.username }}
+                                    </a>
+                                    <span class="review-date">{{ review.updated_at|date:"d.m.Y H:i" }}</span>
+                                </div>
+                                <div class="review-rating-badge">
+                                    <span class="rating-value">{{ review.rating }}/5</span>
+                                    <div class="rating-stars">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                ★
+                                            {% else %}
+                                                ☆
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <p class="review-comment-full">{{ review.comment }}</p>
+                            
+                            <div class="review-task-link">
+                                По заданию: <a href="{% url 'orders:task_detail' review.task.id %}">{{ review.task.title }}</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</main>
+
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 2rem 0;
+    }
+
+    .main-title {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .main-subtitle {
+        font-size: 1.5rem;
+        color: var(--text-light);
+        font-weight: 300;
+    }
+
+    .content-section {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .profile-card {
+        background: var(--bg-card);
+        padding: 3rem;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        margin-bottom: 2rem;
+    }
+
+    .profile-header {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2rem;
+        align-items: start;
+        margin-bottom: 2rem;
+    }
+
+    .avatar-section {
+        text-align: center;
+    }
+
+    .avatar-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .default-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        border: 3px solid var(--primary-color);
+    }
+
+    .avatar-actions {
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .profile-info {
+        flex: 1;
+    }
+
+    .profile-name {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .profile-username {
+        font-size: 1.3rem;
+        color: var(--text-light);
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-bio {
+        background: var(--bg-color);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border-left: 4px solid var(--primary-color);
+        margin-bottom: 2rem;
+    }
+
+    .profile-bio p {
+        margin: 0;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+
+    .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--bg-color);
+        padding: 1.5rem;
+        border-radius: 10px;
+        text-align: center;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--primary-color);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: var(--text-light);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .profile-details {
+        margin-bottom: 2rem;
+    }
+
+    .details-title {
+        color: var(--primary-color);
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1rem;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--bg-color);
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+    }
+
+    .detail-item i {
+        color: var(--primary-color);
+        font-size: 1.2rem;
+        width: 20px;
+    }
+
+    .detail-content {
+        flex: 1;
+    }
+
+    .detail-label {
+        display: block;
+        color: var(--text-light);
+        font-size: 0.85rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .detail-value {
+        display: block;
+        color: var(--text-color);
+        font-weight: 500;
+    }
+
+    .verified-badge {
+        background: var(--success-color);
+        color: white;
+        padding: 0.2rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-left: 0.5rem;
+    }
+
+    .not-verified-badge {
+        background: var(--error-color);
+        color: white;
+        padding: 0.2rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-left: 0.5rem;
+    }
+
+    .profile-actions {
+        display: flex;
+        gap: 1rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border-color);
+        flex-wrap: wrap;
+    }
+
+    .rating-section {
+        background: var(--bg-card);
+        padding: 3rem;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        margin-bottom: 2rem;
+    }
+
+    .section-title {
+        color: var(--primary-color);
+        font-size: 1.8rem;
+        margin-bottom: 2rem;
+        font-weight: 600;
+    }
+
+    .rating-content {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 3rem;
+        align-items: start;
+    }
+
+    .rating-display {
+        text-align: center;
+        padding: 2rem;
+        background: var(--bg-color);
+        border-radius: 15px;
+        border: 1px solid var(--border-color);
+    }
+
+    .rating-score {
+        margin-bottom: 1rem;
+    }
+
+    .score {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .out-of {
+        font-size: 1.5rem;
+        color: var(--text-light);
+    }
+
+    .stars {
+        font-size: 1.5rem;
+        color: #ffc107;
+    }
+
+    .reviews-preview h3 {
+        color: var(--text-color);
+        margin-bottom: 1.5rem;
+        font-size: 1.3rem;
+    }
+
+    .reviews-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .review-card {
+        background: var(--bg-color);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .review-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .reviewer {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .review-rating {
+        background: var(--primary-color);
+        color: white;
+        padding: 0.3rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .review-date {
+        color: var(--text-light);
+        font-size: 0.85rem;
+    }
+
+    .review-comment {
+        color: var(--text-color);
+        line-height: 1.5;
+        margin-bottom: 0.75rem;
+    }
+
+    .review-task {
+        font-size: 0.85rem;
+        color: var(--text-light);
+    }
+
+    .review-task a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .reviews-more {
+        text-align: center;
+        margin-top: 1.5rem;
+    }
+
+    .btn-outline {
+        background: transparent;
+        border: 2px solid var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    .tasks-section {
+        background: var(--bg-card);
+        padding: 3rem;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        margin-bottom: 2rem;
+    }
+
+    .tasks-filters {
+        margin-bottom: 2rem;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-tab {
+        padding: 0.75rem 1.5rem;
+        border: 2px solid var(--border-color);
+        background: var(--bg-color);
+        color: var(--text-light);
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .filter-tab:hover,
+    .filter-tab.active {
+        background: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+
+    .tasks-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .task-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background: var(--bg-color);
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .task-item:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary-color);
+    }
+
+    .task-title {
+        margin: 0 0 0.75rem 0;
+    }
+
+    .task-title a {
+        color: var(--text-color);
+        text-decoration: none;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .task-title a:hover {
+        color: var(--primary-color);
+    }
+
+    .task-description {
+        color: var(--text-light);
+        line-height: 1.5;
+        margin-bottom: 1rem;
+    }
+
+    .task-meta {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+
+    .task-price {
+        background: var(--primary-color);
+        color: white;
+        padding: 0.4rem 0.8rem;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .task-status {
+        padding: 0.4rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+    }
+
+    .task-date {
+        color: var(--text-light);
+        font-size: 0.85rem;
+    }
+
+    .task-tags {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .tag {
+        background: var(--bg-card);
+        color: var(--text-light);
+        padding: 0.3rem 0.7rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        border: 1px solid var(--border-color);
+    }
+
+    .task-side {
+        text-align: right;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .task-executor {
+        font-size: 0.9rem;
+        color: var(--text-light);
+    }
+
+    .task-executor a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .task-role {
+        padding: 0.4rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: white;
+    }
+
+    .task-role.customer {
+        background: var(--secondary-color);
+    }
+
+    .task-role.executor {
+        background: var(--primary-color);
+    }
+
+    .empty-tasks {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: var(--bg-color);
+        border-radius: 10px;
+        border: 2px dashed var(--border-color);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-tasks h3 {
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .empty-tasks p {
+        color: var(--text-light);
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+    }
+
+    .empty-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .all-reviews-section {
+        background: var(--bg-card);
+        padding: 3rem;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .all-reviews {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .review-card-large {
+        background: var(--bg-color);
+        padding: 2rem;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+    }
+
+    .reviewer-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .reviewer-name {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .review-date {
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+
+    .review-rating-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-left: auto;
+    }
+
+    .rating-value {
+        background: var(--primary-color);
+        color: white;
+        padding: 0.4rem 0.8rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .rating-stars {
+        color: #ffc107;
+        font-size: 1rem;
+    }
+
+    .review-comment-full {
+        color: var(--text-color);
+        line-height: 1.6;
+        margin-bottom: 1rem;
+        font-size: 1.05rem;
+    }
+
+    .review-task-link {
+        font-size: 0.9rem;
+        color: var(--text-light);
+    }
+
+    .review-task-link a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    /* Стили для формы редактирования */
+    .edit-profile-form .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .edit-profile-form .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--text-color);
+    }
+
+    .edit-profile-form input[type="text"],
+    .edit-profile-form input[type="email"],
+    .timezone-select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--bg-color);
+        color: var(--text-color);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .edit-profile-form input:focus,
+    .timezone-select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .edit-profile-form #id_avatar {
+        display: none;
+    }
+
+    .edit-profile-form .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--text-light);
+        cursor: pointer;
+        margin-top: 0.5rem;
+    }
+
+    .edit-profile-form .checkbox-label input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+    }
+
+    .error-message {
+        color: var(--error-color);
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        padding: 0.5rem;
+        background: rgba(220, 53, 69, 0.1);
+        border-radius: 5px;
+        border-left: 3px solid var(--error-color);
+    }
+
+    @media (max-width: 768px) {
+        .main-title {
+            font-size: 2rem;
+        }
+
+        .main-subtitle {
+            font-size: 1.2rem;
+        }
+
+        .content-section {
+            padding: 0 1rem;
+        }
+
+        .profile-card {
+            padding: 2rem 1.5rem;
+        }
+
+        .profile-header {
+            grid-template-columns: 1fr;
+            text-align: center;
+            gap: 1.5rem;
+        }
+
+        .profile-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .rating-content {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .rating-display {
+            padding: 1.5rem;
+        }
+
+        .task-item {
+            grid-template-columns: 1fr;
+        }
+
+        .task-side {
+            text-align: left;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-tabs {
+            justify-content: center;
+        }
+
+        .empty-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .empty-actions .btn {
+            width: 100%;
+            max-width: 250px;
+        }
+
+        /* Адаптивность для формы редактирования */
+        .edit-profile-form .profile-header {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+
+        .edit-profile-form .profile-actions {
+            flex-direction: column;
+        }
+
+        .edit-profile-form .profile-actions .btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .profile-card,
+        .rating-section,
+        .tasks-section,
+        .all-reviews-section {
+            padding: 1.5rem 1rem;
+        }
+
+        .profile-name {
+            font-size: 1.5rem;
+        }
+
+        .profile-username {
+            font-size: 1.1rem;
+        }
+
+        .task-meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+    }
+</style>
+
+<script>
+// Фильтрация заданий
+document.addEventListener('DOMContentLoaded', function() {
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const taskItems = document.querySelectorAll('.task-item');
+    
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Убираем активный класс у всех вкладок
+            filterTabs.forEach(t => t.classList.remove('active'));
+            // Добавляем активный класс текущей вкладке
+            this.classList.add('active');
+            
+            const filter = this.dataset.filter;
+            
+            // Показываем/скрываем задания в зависимости от фильтра
+            taskItems.forEach(item => {
+                const status = item.dataset.status;
+                const isCustomer = item.querySelector('.task-role.customer');
+                const isExecutor = item.querySelector('.task-role.executor');
+                
+                let shouldShow = false;
+                
+                switch(filter) {
+                    case 'all':
+                        shouldShow = true;
+                        break;
+                    case 'active':
+                        shouldShow = (status === 'new' || status === 'in_progress');
+                        break;
+                    case 'completed':
+                        shouldShow = (status === 'completed');
+                        break;
+                    case 'customer':
+                        shouldShow = !!isCustomer;
+                        break;
+                    case 'executor':
+                        shouldShow = !!isExecutor;
+                        break;
+                }
+                
+                item.style.display = shouldShow ? 'block' : 'none';
+            });
+        });
+    });
+});
+
+// Предпросмотр аватара
+document.addEventListener('DOMContentLoaded', function() {
+    const avatarInput = document.getElementById('id_avatar');
+    const avatarPreview = document.getElementById('avatar-preview');
+    
+    if (avatarInput && avatarPreview) {
+        avatarInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (avatarPreview.tagName === 'IMG') {
+                        avatarPreview.src = e.target.result;
+                    } else {
+                        // Если это div с иконкой, заменяем на img
+                        const newImg = document.createElement('img');
+                        newImg.src = e.target.result;
+                        newImg.alt = 'Аватар';
+                        newImg.className = 'avatar-img';
+                        newImg.id = 'avatar-preview';
+                        avatarPreview.parentNode.replaceChild(newImg, avatarPreview);
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

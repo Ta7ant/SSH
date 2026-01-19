@@ -1,0 +1,318 @@
+{% extends "../base.html" %}
+
+{% block title %}SSH - Student Skill Hub{% endblock %}
+
+{% block content %}
+    <!-- Главный контент -->
+    <main class="main-content">
+        <h1 class="main-title">SSH | Student Skill Hub</h1>
+        <p class="main-subtitle">Фриланс для студентов</p>
+        
+        <!-- Кнопки действий -->
+        <div class="action-buttons">
+            {% if user.is_authenticated %}
+            {% else %}
+                <div class="auth-box" style="max-width: 600px; margin: 2rem auto;">
+                    <h2 style="margin-bottom: 1rem;">Начни зарабатывать на своих навыках 💰</h2>
+                    <p style="color: var(--text-light); margin-bottom: 2rem; text-align: center;">
+                        Присоединяйся к платформе, где студенты помогают студентам и зарабатывают вместе
+                    </p>
+                    <div class="button-grid">
+                        <a href="{% url 'accounts:register' %}" class="btn btn-success btn-large">✨ Начать зарабатывать</a>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-large">🔑 Войти в аккаунт</a>
+                        <a href="{% url 'about' %}" class="btn btn-secondary btn-large">📚 Узнать больше</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Секция "О нас" -->
+        <section id="about" class="about-section">
+            <h2 class="about-title">О проекте SSH</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>Student Skill Hub (SSH) — это платформа, созданная специально для студентов, которые хотят развивать свои навыки, получать опыт и зарабатывать на выполнении различных заданий.</p>
+                    <p>Наша миссия — сделать фриланс доступным для студентов и помочь им получить практический опыт в реальных проектах.</p>
+                    <p>SSH предоставляет возможность:</p>
+                    <ul>
+                        <li>Получать задания от клиентов</li>
+                        <li>Развивать свои профессиональные навыки</li>
+                        <li>Создавать портфолио</li>
+                        <li>Зарабатывать на выполнении заказов</li>
+                        <li>Участвовать в сообществе студентов</li>
+                    </ul>
+                </div>
+                <div class="about-image">
+                    <div style="width: 100%; max-width: 400px; height: 250px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; font-weight: 600;">
+                        SSH Community
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Преимущества -->
+        <div class="features-section">
+            <h3 style="text-align: center; margin-bottom: 3rem; color: var(--primary-color); font-size: 2rem;">Почему выбирают SSH?</h3>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">💼</div>
+                    <h4>Разнообразные задания</h4>
+                    <p>От программирования до дизайна и написания текстов</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h4>Быстрые выплаты</h4>
+                    <p>Вывод средств сразу после выполнения работы</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h4>Безопасная сделка</h4>
+                    <p>Гарантия оплаты и защиты для обеих сторон</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h4>Сообщество</h4>
+                    <p>Общайтесь с другими студентами и делитесь опытом</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-light);
+            margin-bottom: 3rem;
+            font-weight: 300;
+        }
+
+        .roadmap-container {
+            margin: 4rem 0;
+            padding: 2rem;
+            background: var(--bg-card);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .roadmap-title {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .roadmap-svg {
+            overflow-x: auto;
+            padding: 1rem 0;
+        }
+
+        .roadmap-step {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .roadmap-step:hover {
+            transform: scale(1.2);
+            filter: brightness(1.2);
+        }
+
+        .step-text {
+            fill: var(--text-color);
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 10px;
+        }
+
+        .about-section {
+            margin: 4rem 0;
+            padding: 3rem 2rem;
+            background: var(--bg-card);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .about-title {
+            color: var(--primary-color);
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            text-align: left;
+        }
+
+        .about-text {
+            color: var(--text-color);
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+
+        .about-text ul {
+            margin-left: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .about-text li {
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .about-text li::before {
+            content: "▸";
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .features-section {
+            margin: 4rem 0;
+            padding: 3rem 2rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2rem;
+            }
+
+            .main-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .roadmap-svg {
+                transform: scale(0.8);
+                transform-origin: center;
+            }
+
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 1rem;
+            }
+
+            .roadmap-svg {
+                transform: scale(0.6);
+            }
+
+            .about-section,
+            .roadmap-container {
+                padding: 1.5rem;
+                margin: 2rem 0;
+            }
+        }
+    </style>
+
+    <script>
+        // Анимация для roadmap
+        document.addEventListener('DOMContentLoaded', function() {
+            const steps = document.querySelectorAll('.roadmap-step');
+            
+            steps.forEach((step, index) => {
+                // Задержка для последовательной анимации
+                setTimeout(() => {
+                    step.style.animation = 'pulse 2s infinite';
+                }, index * 300);
+            });
+
+            // Добавляем CSS анимацию
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes pulse {
+                    0% { transform: scale(1); }
+                    50% { transform: scale(1.1); }
+                    100% { transform: scale(1); }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+{% endblock %}

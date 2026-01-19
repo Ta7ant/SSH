@@ -1,0 +1,361 @@
+{% extends "../base.html" %}
+
+{% block title %}Вход | SSH{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <div class="page-header">
+        <h1 class="main-title">Вход в систему</h1>
+        <p class="main-subtitle">Войдите в свой аккаунт SSH</p>
+    </div>
+
+    <div class="content-section">
+        <div class="auth-container">
+            <div class="auth-card">
+                {% if form.errors %}
+                    <div class="error-message">
+                        <div class="error-header">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Пожалуйста, исправьте следующие ошибки:</span>
+                        </div>
+                        <ul>
+                            {% for field, errors in form.errors.items %}
+                                {% if field != 'captcha' %}
+                                    {% for error in errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                        {% if 'captcha' in form.errors %}
+                            <div class="captcha-error">
+                                <i class="fas fa-robot"></i>
+                                Пожалуйста, подтвердите, что вы не робот
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <form method="post" class="auth-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="id_username" class="form-label">
+                            <i class="fas fa-user"></i>
+                            Логин или номер телефона
+                        </label>
+                        <input type="text" name="username" id="id_username" class="form-control" 
+                               placeholder="Введите логин или телефон" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_password" class="form-label">
+                            <i class="fas fa-lock"></i>
+                            Пароль
+                        </label>
+                        <input type="password" name="password" id="id_password" class="form-control" 
+                               placeholder="Введите пароль" required>
+                        <div class="form-help">
+                            <a href="#" class="forgot-link">
+                                <i class="fas fa-question-circle"></i>
+                                Забыли пароль?
+                            </a>
+                        </div>
+                    </div>
+
+                    {% if form.captcha %}
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-shield-alt"></i>
+                            Подтверждение
+                        </label>
+                        {{ form.captcha }}
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary btn-large btn-block">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Войти в аккаунт
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Нет аккаунта? 
+                        <a href="{% url 'accounts:register' %}" class="auth-link">
+                            Зарегистрируйтесь
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="auth-features">
+                <h3>Почему SSH?</h3>
+                <div class="features-list">
+                    <div class="feature">
+                        <i class="fas fa-bolt"></i>
+                        <span>Быстрый старт</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Безопасность</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-users"></i>
+                        <span>Сообщество</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-rocket"></i>
+                        <span>Развитие</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 2rem 0;
+    }
+
+    .main-title {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .main-subtitle {
+        font-size: 1.5rem;
+        color: var(--text-light);
+        font-weight: 300;
+    }
+
+    .content-section {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .auth-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: start;
+    }
+
+    .auth-card {
+        background: var(--bg-card);
+        padding: 3rem;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .error-message {
+        background: rgba(239, 68, 68, 0.05);
+        color: var(--error-color);
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        border-left: 4px solid var(--error-color);
+    }
+
+    .error-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .error-message ul {
+        margin-left: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .error-message li {
+        margin-bottom: 0.5rem;
+    }
+
+    .captcha-error {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: rgba(239, 68, 68, 0.1);
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+
+    .auth-form {
+        margin-bottom: 2rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-color);
+        font-weight: 500;
+        font-size: 1rem;
+    }
+
+    .form-label i {
+        color: var(--primary-color);
+        width: 16px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 1rem 1.25rem;
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--bg-color);
+        color: var(--text-color);
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .form-help {
+        text-align: right;
+        margin-top: 0.5rem;
+    }
+
+    .forgot-link {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .forgot-link:hover {
+        text-decoration: underline;
+    }
+
+    .btn-block {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .btn-large {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        border-radius: 10px;
+    }
+
+    .auth-footer {
+        text-align: center;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+        color: var(--text-light);
+    }
+
+    .auth-link {
+        color: var(--primary-color);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .auth-link:hover {
+        text-decoration: underline;
+    }
+
+    .auth-features {
+        background: var(--bg-card);
+        padding: 2.5rem;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .auth-features h3 {
+        color: var(--primary-color);
+        margin-bottom: 2rem;
+        font-size: 1.5rem;
+        text-align: center;
+    }
+
+    .features-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .feature {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--bg-color);
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .feature:hover {
+        transform: translateX(5px);
+        border-color: var(--primary-color);
+    }
+
+    .feature i {
+        color: var(--primary-color);
+        font-size: 1.2rem;
+        width: 20px;
+    }
+
+    .feature span {
+        color: var(--text-color);
+        font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+        .main-title {
+            font-size: 2rem;
+        }
+
+        .main-subtitle {
+            font-size: 1.2rem;
+        }
+
+        .content-section {
+            padding: 0 1rem;
+        }
+
+        .auth-container {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .auth-card {
+            padding: 2rem 1.5rem;
+        }
+
+        .auth-features {
+            padding: 2rem 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

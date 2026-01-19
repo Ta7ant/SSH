@@ -1,0 +1,247 @@
+{% extends "../base.html" %}
+
+{% block title %}{% if is_edit %}Редактирование отзыва{% else %}Добавление отзыва{% endif %} | SSH{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <div class="page-header">
+        <h1 class="main-title">{% if is_edit %}Редактирование отзыва{% else %}Добавление отзыва{% endif %}</h1>
+        <p class="main-subtitle">Оставьте отзыв о сотрудничестве</p>
+    </div>
+
+    <div class="content-section">
+        <div class="form-card">
+            <div class="review-info">
+                <h3>Информация о задании</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Задание:</strong>
+                        <a href="{% url 'orders:task_detail' task.pk %}">{{ task.title }}</a>
+                    </div>
+                    <div class="info-item">
+                        <strong>Для пользователя:</strong>
+                        <a href="{% url 'accounts:profile' recipient.id %}">{{ recipient.username }}</a>
+                    </div>
+                    <div class="info-item">
+                        <strong>Цена:</strong>
+                        <span>{{ task.price }} ₽</span>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" class="review-form">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="{{ form.rating.id_for_label }}" class="form-label">
+                        Ваша оценка:
+                    </label>
+                    {{ form.rating }}
+                    {% if form.rating.errors %}
+                        <div class="form-error">{{ form.rating.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.comment.id_for_label }}" class="form-label">
+                        Комментарий:
+                    </label>
+                    {{ form.comment }}
+                    {% if form.comment.errors %}
+                        <div class="form-error">{{ form.comment.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i class="fas fa-save"></i> Сохранить
+                    </button>
+                    <a href="{% url 'accounts:profile' recipient.id %}" class="btn btn-secondary">
+                        Отмена
+                    </a>
+                    {% if is_edit %}
+                        <a href="{% url 'rating:delete_review' form.instance.id %}" class="btn btn-danger" 
+                           onclick="return confirm('Вы уверены, что хотите удалить этот отзыв?')">
+                            <i class="fas fa-trash"></i> Удалить
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 2rem 0;
+    }
+
+    .main-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .main-subtitle {
+        font-size: 1.3rem;
+        color: var(--text-light);
+        font-weight: 300;
+    }
+
+    .content-section {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .form-card {
+        background: var(--bg-card);
+        padding: 3rem;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .review-info {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: var(--bg-color);
+        border-radius: 10px;
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .review-info h3 {
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .info-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .info-item {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .info-item strong {
+        color: var(--text-color);
+        font-weight: 600;
+        min-width: 120px;
+    }
+
+    .info-item a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .info-item a:hover {
+        text-decoration: underline;
+    }
+
+    .review-form {
+        margin-bottom: 0;
+    }
+
+    .form-group {
+        margin-bottom: 2rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 0.75rem;
+        font-size: 1.1rem;
+        display: block;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--bg-color);
+        color: var(--text-color);
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-group textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .form-error {
+        color: var(--error-color);
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .btn-large {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        border-radius: 8px;
+    }
+
+    @media (max-width: 768px) {
+        .main-title {
+            font-size: 2rem;
+        }
+
+        .content-section {
+            padding: 0 1rem;
+        }
+
+        .form-card {
+            padding: 2rem 1.5rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .info-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.25rem;
+        }
+
+        .info-item strong {
+            min-width: auto;
+        }
+    }
+</style>
+{% endblock %}

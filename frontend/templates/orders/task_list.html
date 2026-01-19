@@ -1,0 +1,346 @@
+{% extends "../base.html" %}
+
+{% block title %}Список заданий | SSH{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <div class="page-header">
+        <h1 class="main-title">Список заданий</h1>
+        <p class="main-subtitle">Найдите подходящие проекты для развития навыков</p>
+    </div>
+
+    <div class="content-section">
+        <div class="tasks-header">
+            <div class="header-actions">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'orders:create_task' %}" class="btn btn-success btn-large">
+                        <i class="fas fa-plus"></i> Создать задание
+                    </a>
+                {% endif %}
+            </div>
+            
+            <div class="tasks-stats">
+                <span class="stat">Всего заданий: {{ tasks|length }}</span>
+                <span class="stat">Доступные: {{ tasks|length }}</span>
+            </div>
+        </div>
+
+        <div class="tasks-container">
+            {% if tasks %}
+                <div class="tasks-grid">
+                    {% for task in tasks %}
+                        <div class="task-card">
+                            <div class="task-header">
+                                <h3 class="task-title">
+                                    <a href="{% url 'orders:task_detail' task.pk %}">{{ task.title }}</a>
+                                </h3>
+                                <span class="task-price">{{ task.price }} ₽</span>
+                            </div>
+                            
+                            <p class="task-description">{{ task.description|truncatechars:150 }}</p>
+                            
+                            <div class="task-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-user"></i>
+                                    <span>Заказчик: 
+                                        <a href="{% url 'accounts:profile' task.customer.id %}">{{ task.customer.username }}</a>
+                                        {% if task.customer.rating %}
+                                            <span class="rating">★ {{ task.customer.rating|floatformat:1 }}</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-flag"></i>
+                                    <span>Статус: {{ task.get_status_display }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>Дата: {{ task.created_at|date:"d.m.Y H:i" }}</span>
+                                </div>
+                            </div>
+
+                            {% if task.task_tags.all %}
+                            <div class="task-tags">
+                                {% for task_tag in task.task_tags.all %}
+                                    <span class="tag">{{ task_tag.tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <div class="task-actions">
+                                <a href="{% url 'orders:task_detail' task.pk %}" class="btn btn-sm">
+                                    <i class="fas fa-eye"></i> Подробнее
+                                </a>
+                                {% if task.status == 'new' and user != task.customer and not task.executor %}
+                                    <a href="{% url 'orders:take_task' task.pk %}" class="btn btn-success btn-sm">
+                                        <i class="fas fa-hand-paper"></i> Взять задание
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <h3>Пока нет заданий</h3>
+                    <p>Будьте первым, кто создаст задание!</p>
+                    {% if request.user.is_authenticated %}
+                        <a href="{% url 'orders:create_task' %}" class="btn btn-success btn-large">
+                            <i class="fas fa-plus"></i> Создать первое задание
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:register' %}" class="btn btn-success btn-large">
+                            <i class="fas fa-user-plus"></i> Зарегистрироваться
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</main>
+
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        padding: 2rem 0;
+    }
+
+    .main-title {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .main-subtitle {
+        font-size: 1.5rem;
+        color: var(--text-light);
+        font-weight: 300;
+    }
+
+    .content-section {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .tasks-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .tasks-stats {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    .stat {
+        background: var(--bg-color);
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        color: var(--text-light);
+        font-weight: 500;
+    }
+
+    .tasks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .task-card {
+        background: var(--bg-card);
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .task-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .task-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+        gap: 1rem;
+    }
+
+    .task-title {
+        margin: 0;
+        flex: 1;
+    }
+
+    .task-title a {
+        color: var(--text-color);
+        text-decoration: none;
+        font-size: 1.3rem;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .task-title a:hover {
+        color: var(--primary-color);
+    }
+
+    .task-price {
+        background: var(--primary-color);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .task-description {
+        color: var(--text-light);
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        flex: 1;
+    }
+
+    .task-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+
+    .meta-item i {
+        width: 16px;
+        color: var(--primary-color);
+    }
+
+    .meta-item a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .rating {
+        color: #ff9800;
+        font-weight: bold;
+        margin-left: 5px;
+    }
+
+    .task-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .tag {
+        background: var(--bg-color);
+        color: var(--text-light);
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        border: 1px solid var(--border-color);
+    }
+
+    .task-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: auto;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--bg-card);
+        border-radius: 15px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border-color);
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state h3 {
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+    }
+
+    .empty-state p {
+        color: var(--text-light);
+        margin-bottom: 2rem;
+        font-size: 1.1rem;
+    }
+
+    .btn-large {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        border-radius: 10px;
+    }
+
+    @media (max-width: 768px) {
+        .main-title {
+            font-size: 2rem;
+        }
+
+        .main-subtitle {
+            font-size: 1.2rem;
+        }
+
+        .content-section {
+            padding: 0 1rem;
+        }
+
+        .tasks-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .tasks-stats {
+            justify-content: center;
+        }
+
+        .tasks-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .task-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .task-price {
+            align-self: flex-start;
+        }
+
+        .task-actions {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
